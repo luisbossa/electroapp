@@ -23,6 +23,7 @@
   const local = { saveData, saveCronogramasData, savePreventiveContracts, saveUsuarios, getSessionUser, loginUser, loginAsGuest, logoutUser };
   function activarModoLocal() {
     ({ saveData, saveCronogramasData, savePreventiveContracts, saveUsuarios, getSessionUser, loginUser, loginAsGuest, logoutUser } = local);
+    window.interceptarGuardado?.(); // mantiene las notificaciones con las funciones locales
   }
 
   /* ---------- Persistencia ---------- */
@@ -45,13 +46,16 @@
     saveLocal();
     if (cargandoServidor) return;
     clearTimeout(timerServidor);
-    timerServidor = setTimeout(() => API.guardar(snapshot()).catch(e => console.error('No se pudo guardar en servidor:', e)), 180);
+    timerServidor = setTimeout(() => API.guardar(snapshot()).catch(e => {
+      console.error('No se pudo guardar en servidor:', e);
+      window.notificar?.('error', 'No se pudo guardar en el servidor', e.message);
+    }), 180);
   };
   saveCronogramasData = function () { localStorage.setItem('EM_v51_cronogramas_preventivos', JSON.stringify(cronogramasPreventivos)); saveData(); };
   savePreventiveContracts = function () { localStorage.setItem('EM_v51_preventive_contracts', JSON.stringify(preventiveContracts)); saveData(); };
   saveUsuarios = function () {
     localStorage.setItem('EM_v51_usuarios', JSON.stringify(usuarios.map(u => ({ ...u, password: undefined }))));
-    API.syncUsuarios(usuarios).then(r => { usuarios = r.usuarios || usuarios; renderUsuarios(); }).catch(e => alert(e.message));
+    API.syncUsuarios(usuarios).then(r => { usuarios = r.usuarios || usuarios; renderUsuarios(); }).catch(e => window.notificar ? notificar('error', 'No se pudieron guardar los usuarios', e.message) : alert(e.message));
   };
 
   /* ---------- Cierre de sesión por inactividad ---------- */
@@ -111,8 +115,10 @@
   async function cargarDatosSesion() {
     const d = await API.datos();
     aplicar(d.datos);
+    window.reiniciarDeteccionCambios?.();
     if (currentUser.rol === 'admin') {
       try { usuarios = (await API.usuarios()).usuarios || usuarios; } catch { /* sin permiso o sin datos */ }
+      window.reiniciarDeteccionCambios?.();
     }
   }
 

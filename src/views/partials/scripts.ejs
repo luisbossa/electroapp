@@ -3,7 +3,8 @@
   'datos-iniciales', 'acceso-usuarios', 'login', 'cronograma', 'mantenimiento-preventivo',
   'navegacion-ubicaciones', 'ayudas-equipos', 'equipos', 'bodega', 'procedimientos-contratos',
   'averias', 'ordenes-trabajo', 'salidas', 'proveedores', 'vistas-reportes-inicio',
-  'adaptador-servidor' /* siempre al final: conecta el cliente con la API */
+  'adaptador-servidor', /* conecta el cliente con la API: después de todos los módulos */
+  'notificaciones' /* siempre al final: intercepta las funciones de guardado ya definidas */
 ].forEach(modulo => { %>
     <script src="/js/<%= modulo %>.js?v=<%= version %>"></script>
 <% }) %>
