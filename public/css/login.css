@@ -33,7 +33,7 @@
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1983 / 793;
   max-height: 46vh;
   overflow: hidden;
   background: #dceefe;
@@ -42,7 +42,7 @@
   content: '';
   position: absolute;
   inset: -48px;
-  background: url('../assets/fondo-login.png') right center / cover no-repeat;
+  background: url('../assets/fondo-login.jpg') right center / cover no-repeat;
   filter: blur(32px) saturate(115%);
   opacity: .85;
 }
@@ -296,8 +296,8 @@
 @media (min-width: 1200px) and (min-aspect-ratio: 4/3) {
   #login-screen { display: block; }
   .login-hero { position: absolute; inset: 0; height: 100%; }
-  /* Pegada a la izquierda: en pantallas anchas el espacio libre queda a la derecha, bajo la tarjeta. */
-  .login-hero img { object-position: left center; }
+  /* Cubre todo el viewport anclada a la izquierda: lo que se recorta es el lado derecho desenfocado, bajo la tarjeta. */
+  .login-hero img { object-fit: cover; object-position: left center; }
   .login-panel {
     height: 100%;
     justify-content: flex-end;
