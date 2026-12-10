@@ -43,8 +43,11 @@
 
     <form
       onsubmit="saveEquipo(event)"
-      class="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-50/40"
+      class="flex-1 flex flex-col overflow-hidden bg-slate-50/40"
+      style="min-height: 0"
     >
+      <!-- Contenido con desplazamiento; los botones quedan fuera, fijos al pie de la ventana. -->
+      <div class="p-6 space-y-6 overflow-y-auto flex-1" style="min-height: 0">
       <input type="hidden" id="eq-id" />
       <!-- SECCIÓN 1 -->
       <div
@@ -419,9 +422,11 @@
       <input type="hidden" id="eq-nextMaint" />
       <input type="hidden" id="eq-observaciones" />
 
-      <!-- BOTONES FLOTANTES -->
+      </div>
+
+      <!-- BOTONES (pie fijo de la ventana) -->
       <div
-        class="pt-4 flex justify-end gap-3 border-t border-slate-200 sticky bottom-0 bg-slate-50/95 backdrop-blur-md py-3 -mx-6 px-6 shrink-0"
+        class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 py-3 px-6 shrink-0"
       >
         <button
           type="button"

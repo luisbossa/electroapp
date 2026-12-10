@@ -1,86 +1,108 @@
-/* Estilos extraídos sin alterar sus reglas originales. */
-/* Liquid Glass para confirmaciones destructivas. Solo cambia la presentación. */
+/* Confirmaciones de eliminación (genérica y de equipo).
+   Siguen el estilo de las demás ventanas (base.css): encabezado azul oscuro con texto blanco,
+   cuerpo blanco y pie gris claro. Lo destructivo se marca con el ícono y el botón en rojo. */
 #modal-eliminar-generico,
 #modal-eliminar-equipo {
-  background: rgba(15, 23, 42, .30) !important;
-  backdrop-filter: blur(14px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
-  z-index: 200000 !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  z-index: 200000 !important; /* por encima de cualquier otra ventana abierta */
 }
 #modal-eliminar-generico > div,
 #modal-eliminar-equipo > div {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(145deg, rgba(255,255,255,.70), rgba(248,250,252,.48)) !important;
-  border: 1px solid rgba(255,255,255,.82) !important;
-  border-radius: 28px !important;
-  box-shadow: 0 30px 90px rgba(15,23,42,.30), inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.25) !important;
-  backdrop-filter: blur(30px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(165%) !important;
-  overflow: hidden !important;
-  animation: deleteGlassIn .28s cubic-bezier(.2,.8,.2,1) both;
+  max-width: 28rem;
+  animation: confirmacionEntrada .22s cubic-bezier(.2, .8, .2, 1) both;
 }
-#modal-eliminar-generico > div::before,
-#modal-eliminar-equipo > div::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(circle at 18% 0%, rgba(255,255,255,.92), transparent 35%), linear-gradient(120deg, rgba(255,255,255,.24), transparent 45%);
-}
-#modal-eliminar-generico > div > div,
-#modal-eliminar-equipo > div > div { background: transparent !important; }
+
+/* Encabezado: usa el degradado común de las ventanas; el ícono va en un recuadro rojo. */
 #modal-eliminar-generico > div > div:first-child,
 #modal-eliminar-equipo > div > div:first-child {
-  border-bottom-color: rgba(255,255,255,.50) !important;
+  padding: 1rem 1.25rem !important;
 }
-#modal-eliminar-generico > div > div:last-child,
-#modal-eliminar-equipo > div > div:last-child {
-  border-top-color: rgba(255,255,255,.52) !important;
-  background: rgba(255,255,255,.18) !important;
-}
-#modal-eliminar-generico h3,
-#modal-eliminar-equipo h3 { color:#0f172a !important; text-shadow:0 1px 0 rgba(255,255,255,.60); }
-#modal-eliminar-generico h3 + p,
-#modal-eliminar-equipo h3 + p { color:#64748b !important; }
 #modal-eliminar-generico > div > div:first-child .w-10,
 #modal-eliminar-equipo > div > div:first-child .w-10 {
-  background: rgba(254,226,226,.64) !important;
-  border-color: rgba(248,113,113,.30) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.70), 0 8px 22px rgba(220,38,38,.10);
+  background: #DC2626 !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, .35), 0 6px 16px rgba(220, 38, 38, .35);
 }
 #modal-eliminar-generico > div > div:first-child .w-10 svg,
-#modal-eliminar-equipo > div > div:first-child .w-10 svg { color:#dc2626 !important; }
+#modal-eliminar-equipo > div > div:first-child .w-10 svg { color: #fff !important; }
+#modal-eliminar-generico h3,
+#modal-eliminar-equipo h3 { font-size: 1.05rem; letter-spacing: -.01em; }
+#modal-eliminar-generico h3 + p,
+#modal-eliminar-equipo h3 + p { color: #BFDBFE !important; opacity: 1 !important; }
+#modal-eliminar-generico > div > div:first-child button,
+#modal-eliminar-equipo > div > div:first-child button {
+  color: #CBD5E1 !important;
+  border-radius: .6rem;
+  transition: background-color .15s ease, color .15s ease;
+}
+#modal-eliminar-generico > div > div:first-child button:hover,
+#modal-eliminar-equipo > div > div:first-child button:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, .12) !important;
+}
+
+/* Cuerpo: mensaje y aviso con franja roja a la izquierda. */
+#modal-eliminar-generico > div > div:nth-child(2),
+#modal-eliminar-equipo > div > div:nth-child(2) { padding: 1.25rem !important; }
 #modal-eliminar-generico .bg-red-50,
 #modal-eliminar-equipo .bg-red-50 {
-  background: rgba(254,242,242,.48) !important;
-  border-color: rgba(248,113,113,.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.60);
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid #FECACA !important;
+  border-left: 4px solid #DC2626 !important;
+  border-radius: .75rem !important;
+  background: #FEF2F2 !important;
 }
-#modal-eliminar-generico button[onclick*="close"],
-#modal-eliminar-equipo button[onclick*="close"] {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
+/* Pie: barra gris clara de ancho completo (anula el recuadro que base.css pone al último bloque). */
+#modal-eliminar-generico > div > div:last-child,
+#modal-eliminar-equipo > div > div:last-child {
+  background: #F8FAFC !important;
+  border: 0 !important;
+  border-top: 1px solid #E2E8F0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: .9rem 1.25rem !important;
+}
+#modal-eliminar-generico > div > div:last-child button,
+#modal-eliminar-equipo > div > div:last-child button {
+  border-radius: .75rem !important;
+  padding: .6rem 1.1rem !important;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease;
 }
 #modal-eliminar-generico > div > div:last-child button:first-child,
 #modal-eliminar-equipo > div > div:last-child button:first-child {
-  background: rgba(255,255,255,.46) !important;
-  border-color: rgba(148,163,184,.40) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.82) !important;
+  background: #fff !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #475569 !important;
+}
+#modal-eliminar-generico > div > div:last-child button:first-child:hover,
+#modal-eliminar-equipo > div > div:last-child button:first-child:hover {
+  background: #F1F5F9 !important;
+  border-color: #94A3B8 !important;
 }
 #modal-eliminar-generico > div > div:last-child button:last-child,
 #modal-eliminar-equipo > div > div:last-child button:last-child {
-  background: rgba(220,38,38,.90) !important;
-  border: 1px solid rgba(255,255,255,.22) !important;
-  box-shadow: 0 10px 24px rgba(220,38,38,.20), inset 0 1px 0 rgba(255,255,255,.24) !important;
+  background: #DC2626 !important;
+  border: 1px solid #DC2626 !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(220, 38, 38, .25) !important;
 }
 #modal-eliminar-generico > div > div:last-child button:last-child:hover,
-#modal-eliminar-equipo > div > div:last-child button:last-child:hover { background: rgba(185,28,28,.94) !important; }
-@keyframes deleteGlassIn { from { opacity:0; transform:scale(.965) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+#modal-eliminar-equipo > div > div:last-child button:last-child:hover {
+  background: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+#modal-eliminar-generico > div > div:last-child button:focus-visible,
+#modal-eliminar-equipo > div > div:last-child button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .35) !important;
+}
+
+@keyframes confirmacionEntrada {
+  from { opacity: 0; transform: scale(.97) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   #modal-eliminar-generico > div,
-  #modal-eliminar-equipo > div { animation:none !important; }
+  #modal-eliminar-equipo > div { animation: none !important; }
 }

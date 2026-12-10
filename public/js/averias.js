@@ -479,7 +479,7 @@
               ${tiempoIndisp}
             </td>
             <td class="p-4">
-              <span class="px-2.5 py-1 rounded-full text-[10px] ${badgeEstado}">${a.estado !== 'Resuelta / Reparado' && a.estado !== 'En Reparación' ? '<span class="badge-punto"></span>' : ''}${a.estado}</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] ${badgeEstado}">${a.estado}</span>
             </td>
             <td class="p-4 text-slate-500 max-w-xs truncate" title="${ultAvance}">${ultAvance}</td>
             <td class="p-4 text-right space-x-1 whitespace-nowrap">

@@ -131,3 +131,11 @@ function deleteUsuario(id) {
     // CRONOGRAMAS DE MANTENIMIENTO PREVENTIVO - PLANIFICACIÓN OPERATIVA
     const CRON_MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
     const CRON_ESTADOS = ['Pendiente','Programada','Realizada','Parcial','Vencida'];
+
+    // Navegadores sin el ícono nativo de calendario (Firefox): un clic en el campo de fecha abre el calendario.
+    if (!CSS.supports?.('selector(::-webkit-calendar-picker-indicator)')) {
+      document.addEventListener('click', e => {
+        const campo = e.target.closest?.('input[type="date"], input[type="datetime-local"]');
+        if (campo && !campo.disabled && !campo.readOnly) { try { campo.showPicker?.(); } catch { /* sin soporte */ } }
+      });
+    }
