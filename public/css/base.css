@@ -78,6 +78,42 @@
     }
     input::placeholder,
     textarea::placeholder { color: #94A3B8; opacity: 1; }
+
+    /* Selects: flecha propia (igual en todos los navegadores), esquinas redondeadas y estados claros.
+       Se excluyen las listas abiertas (multiple / size), que no llevan flecha. */
+    select:not([multiple]):not([size]) {
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right .65rem center !important;
+      background-size: 1rem 1rem !important;
+      padding-right: 2.25rem !important;
+      border-color: #94A3B8 !important; /* igual que los campos de texto (también dentro de ventanas) */
+      border-radius: .625rem;
+      min-height: 2.375rem;
+      font-weight: 500;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    select:not([multiple]):not([size]):hover {
+      border-color: #64748B !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    }
+    select:not([multiple]):not([size]):focus {
+      border-color: #2563EB !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    }
+    select:disabled {
+      cursor: not-allowed;
+      opacity: .65;
+      background-color: #F1F5F9 !important;
+    }
+    select option { color: #0F172A; background-color: #FFFFFF; font-weight: 500; }
+    select option:checked { background-color: #DBEAFE; color: #1E3A8A; }
+    select optgroup { color: #475569; font-weight: 700; }
     label { color: #334155 !important; font-weight: 700 !important; }
     .smart-search-input { background-image: linear-gradient(135deg,#F8FAFC,#FFFFFF) !important; }
     .smart-search-panel { position: fixed; z-index: 9999; overflow-y: auto; max-height: 290px; border: 1px solid #BFDBFE; border-radius: 14px; background: rgba(255,255,255,.98); box-shadow: 0 18px 45px rgba(15,23,42,.22); backdrop-filter: blur(12px); padding: 6px; }
@@ -257,7 +293,7 @@
       background: rgba(255,255,255,.82);
       box-shadow: 0 3px 10px rgba(30,64,175,.07);
     }
-    .cron-filter-bar select { border-color: #93C5FD !important; min-width: 115px; }
+    .cron-filter-bar select { min-width: 130px; }
     .cron-kpi-grid > div {
       position: relative;
       overflow: hidden;

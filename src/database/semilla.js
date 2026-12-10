@@ -28,7 +28,10 @@ function sembrar() {
   }
   if (Datos.estaVacia()) {
     try {
-      Datos.guardar(leerDatosDemostracion());
+      const demo = leerDatosDemostracion();
+      Datos.guardarCambios(Object.fromEntries(Object.keys(Datos.COLECCIONES)
+        .filter(clave => Array.isArray(demo[clave]))
+        .map(clave => [clave, { reemplazar: demo[clave] }])));
       console.log('  · Base de datos vacía: se cargaron los datos de demostración.');
     } catch (error) {
       console.warn('  ! No se pudieron cargar los datos de demostración:', error.message);
