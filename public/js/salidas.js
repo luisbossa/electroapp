@@ -144,7 +144,7 @@
         container.innerHTML += `
           <div class="p-2.5 bg-white rounded-lg border border-slate-200 text-xs">
             <div class="flex justify-between text-slate-400 font-mono text-[10px] mb-1">
-              <span class="font-bold text-slate-700">${c.usuario}</span>
+              <span class="font-bold text-slate-700">${escapeHTML(c.usuario || 'Usuario')}${c.cuenta ? ` <span class="font-normal text-slate-400">(${escapeHTML(c.cuenta)})</span>` : ''}</span>
               <span>${c.fecha}</span>
             </div>
             <p class="text-slate-700 font-medium">${c.texto}</p>
@@ -160,7 +160,7 @@
       const s = salidasEquipos.find(x => x.id === currentExpedienteSalidaId);
       if (s) {
         if (!s.comentarios) s.comentarios = [];
-        s.comentarios.push({ fecha: new Date().toLocaleString(), usuario: "Ing. Ramírez", texto: texto });
+        s.comentarios.push({ fecha: new Date().toLocaleString(), ...firmaUsuario(), texto: texto });
         saveData();
         input.value = '';
         renderHistorialTimeline(s);
@@ -264,7 +264,7 @@
       const comTexto = document.getElementById('seq-comentarios').value;
       const comentariosArr = [];
       if (comTexto.trim() !== "") {
-        comentariosArr.push({ fecha: new Date().toLocaleString(), usuario: "Ing. Ramírez", texto: comTexto.trim() });
+        comentariosArr.push({ fecha: new Date().toLocaleString(), ...firmaUsuario(), texto: comTexto.trim() });
       }
 
       salidasEquipos.push({
@@ -315,7 +315,7 @@
 
         const finalCom = document.getElementById('dev-comentarios').value.trim();
         if (!s.comentarios) s.comentarios = [];
-        s.comentarios.push({ fecha: new Date().toLocaleString(), usuario: s.recibe || "Ing. Ramírez", texto: `[DEVOLUCIÓN - ${s.estadoDevolucion}] ${finalCom}` });
+        s.comentarios.push({ fecha: new Date().toLocaleString(), ...firmaUsuario(), texto: `[DEVOLUCIÓN - ${s.estadoDevolucion}] ${finalCom}` });
 
         const eq = equipos.find(x => x.id === s.equipoId);
         if (eq && s.estadoDevolucion) eq.estado = s.estadoDevolucion;

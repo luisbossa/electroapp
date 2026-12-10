@@ -32,6 +32,12 @@
       lucide.createIcons();
     }
     function escapeHTML(v='') { return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])); }
+    /** Nombre del usuario conectado, para firmar comentarios y avances. */
+    function nombreUsuarioActual(){return currentUser?.nombre||currentUser?.usuario||'Usuario';}
+    /** Firma de comentarios y registros: nombre visible y cuenta del usuario conectado. */
+    function firmaUsuario(){return {usuario:nombreUsuarioActual(),cuenta:currentUser?.usuario||''};}
+    /** Siguiente número correlativo (p. ej. REP-105) a partir del mayor existente: no se repite aunque se eliminen registros. */
+    function siguienteNumero(lista,prefijo,base){const nums=lista.map(x=>parseInt(String(x.numero||'').slice(prefijo.length),10)).filter(Number.isFinite);return prefijo+(Math.max(base,...nums)+1);}
     function findEquipoBySearch(value='') {
       const q=String(value).trim().toLowerCase();
       return equipos.find(e=>String(e.id)===q||String(e.activo||'').trim().toLowerCase()===q)||null;

@@ -394,3 +394,23 @@
       [id^="modal-"].fixed { align-items: flex-start !important; padding: .65rem !important; }
       [id^="modal-"] > div { max-height: calc(100vh - 1.3rem) !important; margin: 0 auto !important; }
     }
+
+    /* Etiquetas de estado (píldoras) en tablas: siempre en una sola línea, sin cortarse. */
+    td span.rounded-full[class*="px-"] {
+      display: inline-flex;
+      align-items: center;
+      gap: .375rem;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+    /* Punto que parpadea en estados urgentes: el texto de la etiqueta queda siempre legible. */
+    .badge-punto {
+      width: .4rem;
+      height: .4rem;
+      border-radius: 9999px;
+      background: currentColor;
+      flex-shrink: 0;
+      animation: badgePunto 1.4s ease-in-out infinite;
+    }
+    @keyframes badgePunto { 50% { opacity: .25; transform: scale(.7); } }
+    @media (prefers-reduced-motion: reduce) { .badge-punto { animation: none; } }

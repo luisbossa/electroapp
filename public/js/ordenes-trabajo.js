@@ -12,7 +12,7 @@
       
       ordenes.push({
         id: Date.now().toString(),
-        numero: 'OT-' + (1000 + ordenes.length + 1),
+        numero: siguienteNumero(ordenes, 'OT-', 1000),
         equipoId: eqId,
         equipoNombre: equipoObj ? `${equipoObj.activo} ${equipoObj.nombre}` : 'Equipo',
         tipo: document.getElementById('ot-tipo').value,

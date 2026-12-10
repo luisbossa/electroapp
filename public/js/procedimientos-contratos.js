@@ -117,7 +117,20 @@
 
       if (contratoId) {
         const idx = p.contratos.findIndex(c => c.id === contratoId);
-        if (idx !== -1) p.contratos[idx] = nuevoContrato;
+        if (idx !== -1) {
+          const anterior = p.contratos[idx];
+          p.contratos[idx] = nuevoContrato;
+          // Los equipos se vinculan al contrato por su número: si cambia, se actualizan para no perder el vínculo.
+          if (anterior.numero && anterior.numero !== nuevoContrato.numero) {
+            equipos.forEach(eq => { if (eq.numProcedimiento === anterior.numero) eq.numProcedimiento = nuevoContrato.numero; });
+          }
+          cronogramasPreventivos.forEach(plan => {
+            if (plan.contratoId !== contratoId || plan.procedimientoId !== procId) return;
+            plan.contrato = nuevoContrato.numero;
+            plan.nombre = nuevoContrato.nombre || nuevoContrato.numero;
+            plan.proveedor = nuevoContrato.proveedor || '';
+          });
+        }
       } else {
         p.contratos.push(nuevoContrato);
       }

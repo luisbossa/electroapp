@@ -14,6 +14,28 @@
       return `${mins}m`;
     }
 
+    /* ---------- Equipos de un reporte ----------
+       Un reporte puede incluir varios activos (equiposAfectados). Los campos equipoId, activo, serie,
+       equipoNombre, ubicacion y servicio guardan el primero, como en los reportes anteriores. */
+    let avEquiposSeleccionados = [];
+
+    function datosEquipoAveria(eq) {
+      return {
+        equipoId: eq.id,
+        activo: eq.activo || '',
+        serie: eq.serie || '',
+        equipoNombre: eq.nombre || 'Equipo',
+        ubicacion: eq.ubicacion || 'General',
+        servicio: eq.sububicacion || eq.servicio || 'Servicio General'
+      };
+    }
+
+    /** Equipos de un reporte: la lista nueva o, en reportes antiguos, el único equipo registrado. */
+    function equiposDeAveria(av) {
+      if (Array.isArray(av?.equiposAfectados) && av.equiposAfectados.length) return av.equiposAfectados;
+      return av?.equipoId ? [{ equipoId: av.equipoId, activo: av.activo, serie: av.serie, equipoNombre: av.equipoNombre, ubicacion: av.ubicacion, servicio: av.servicio }] : [];
+    }
+
     function openAveriaModal() {
       document.getElementById('av-search-activo').value = '';
       populateAvEquipoOptions(equipos);
@@ -29,8 +51,8 @@
       document.getElementById('av-descripcion').value = '';
       document.getElementById('av-primer-comentario').value = '';
 
-      document.getElementById('av-equipo').value='';
-      updateAvEquipoPreview(null);
+      avEquiposSeleccionados = [];
+      renderAvEquiposSeleccionados();
 
       document.getElementById('modal-averia').classList.remove('hidden');
       lucide.createIcons();
@@ -46,9 +68,7 @@
         const text = `${e.activo} ${e.serie || ''} ${e.nombre} ${e.marca || ''} ${e.modelo || ''} ${e.ubicacion || ''}`.toLowerCase();
         return text.includes(q);
       });
-
       populateAvEquipoOptions(filtered);
-      const exact=findEquipoBySearch(query);document.getElementById('av-equipo').value=exact?.id||'';updateAvEquipoPreview(exact);
     }
 
     function handleSearchActivoAvKey(e) {
@@ -58,59 +78,77 @@
       }
     }
 
+    /** Botón "Agregar equipo" / Enter: agrega el equipo exacto o el primero que coincida. */
     function autoSelectFirstMatchedAvEquipo() {
-      const query = document.getElementById('av-search-activo').value.trim().toLowerCase();
-      if (!query) {
-        if (equipos.length > 0) onAvEquipoSelected(equipos[0].id);
-        return;
-      }
+      const input = document.getElementById('av-search-activo');
+      const query = input.value.trim().toLowerCase();
+      if (!query) { input.focus(); return; }
 
-      let match = equipos.find(e => e.activo.toLowerCase() === query);
+      let match = findEquipoBySearch(query);
       if (!match) {
         match = equipos.find(e => `${e.activo} ${e.serie || ''} ${e.nombre}`.toLowerCase().includes(query));
       }
 
-      if (match) {
-        populateAvEquipoOptions(equipos);
-        document.getElementById('av-equipo').value = match.id;
-        onAvEquipoSelected(match.id);
-        document.getElementById('av-search-activo').value = match.activo;
-      } else {
-        alert('No se encontró ningún equipo coincidente.');
-      }
+      if (match) agregarEquipoAveria(match);
+      else alert('No se encontró ningún equipo coincidente.');
     }
 
-    function onAvEquipoSelected(eqId) {
-      const eq = equipos.find(e => e.id === eqId);
-      updateAvEquipoPreview(eq);
+    /** Al elegir un equipo de la lista de sugerencias se agrega directamente. */
+    function onAvEquipoSearch(value) {
+      const eq = findEquipoBySearch(value);
+      if (eq) agregarEquipoAveria(eq);
     }
-    function onAvEquipoSearch(value){const eq=findEquipoBySearch(value);document.getElementById('av-equipo').value=eq?.id||'';updateAvEquipoPreview(eq);}
 
-    function updateAvEquipoPreview(eq) {
-      if (eq) {
-        document.getElementById('av-prev-nombre').innerText = `${eq.nombre} — ${eq.marca || ''} ${eq.modelo || ''}`;
-        document.getElementById('av-prev-detalles').innerText = `Activo: ${eq.activo} | Serie: ${eq.serie || 'N/A'} | Ubicación: ${eq.ubicacion || 'General'} (${eq.sububicacion || 'Área General'})`;
-        const estadoBadge = document.getElementById('av-prev-estado');
-        estadoBadge.innerText = eq.estado;
-        estadoBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${
-          eq.estado === 'Operativo' ? 'bg-emerald-100 text-emerald-800' :
-          eq.estado === 'En Mantenimiento' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
-        }`;
-      } else {
-        document.getElementById('av-prev-nombre').innerText = 'Ningún equipo seleccionado';
-        document.getElementById('av-prev-detalles').innerText = 'Activo: - | Serie: - | Ubicación: -';
-        document.getElementById('av-prev-estado').innerText = '-';
-        document.getElementById('av-prev-estado').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700';
-      }
+    function agregarEquipoAveria(eq) {
+      const input = document.getElementById('av-search-activo');
+      if (!avEquiposSeleccionados.includes(eq.id)) avEquiposSeleccionados.push(eq.id);
+      input.value = '';
+      populateAvEquipoOptions(equipos);
+      renderAvEquiposSeleccionados();
+      // Cierra el panel de sugerencias para que no tape la lista de equipos agregados.
+      document.querySelectorAll('.smart-search-panel').forEach(panel => panel.classList.add('hidden'));
+    }
+
+    function quitarEquipoAveria(eqId) {
+      avEquiposSeleccionados = avEquiposSeleccionados.filter(id => id !== eqId);
+      renderAvEquiposSeleccionados();
+    }
+
+    function claseEstadoEquipo(estado) {
+      return estado === 'Operativo' ? 'bg-emerald-100 text-emerald-800' :
+        estado === 'En Mantenimiento' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800';
+    }
+
+    function renderAvEquiposSeleccionados() {
+      const lista = document.getElementById('av-equipos-seleccionados');
+      const contador = document.getElementById('av-equipos-count');
+      if (!lista) return;
+      const seleccionados = avEquiposSeleccionados.map(id => equipos.find(e => e.id === id)).filter(Boolean);
+      contador.textContent = seleccionados.length;
+      contador.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${seleccionados.length ? 'bg-red-100 text-red-800' : 'bg-slate-200 text-slate-700'}`;
+      lista.innerHTML = seleccionados.length ? seleccionados.map(eq => `
+        <li class="px-3 py-2 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-800 truncate">${escapeHTML(eq.nombre)} — ${escapeHTML(`${eq.marca || ''} ${eq.modelo || ''}`.trim())}</p>
+            <p class="text-slate-500 truncate">Activo: <b class="font-mono">${escapeHTML(eq.activo)}</b> | Serie: ${escapeHTML(eq.serie || 'N/A')} | ${escapeHTML(eq.ubicacion || 'General')} (${escapeHTML(eq.sububicacion || 'Área General')})</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${claseEstadoEquipo(eq.estado)}">${escapeHTML(eq.estado || '-')}</span>
+            <button type="button" onclick="quitarEquipoAveria('${escapeHTML(eq.id)}')" class="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Quitar del reporte" aria-label="Quitar ${escapeHTML(eq.activo)} del reporte">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </li>`).join('') : '<li class="px-3 py-3 text-slate-400 italic">Ningún equipo agregado. Busque y agregue uno o varios activos.</li>';
+      if (window.lucide) lucide.createIcons();
     }
 
     function saveAveria(e) {
       e.preventDefault();
-      const eqId = document.getElementById('av-equipo').value;
-      const eq = equipos.find(x => x.id === eqId);
+      const seleccionados = avEquiposSeleccionados.map(id => equipos.find(x => x.id === id)).filter(Boolean);
 
-      if (!eq) {
-        alert('Selecciona un equipo médico válido.');
+      if (!seleccionados.length) {
+        alert('Agregue al menos un equipo médico al reporte.');
+        document.getElementById('av-search-activo').focus();
         return;
       }
 
@@ -124,26 +162,26 @@
       if (primerCom) {
         comentarios.push({
           fecha: new Date().toLocaleString(),
-          usuario: reporta || "Ing. Ramírez",
+          ...firmaUsuario(),
           texto: primerCom
         });
       }
 
+      const afectados = seleccionados.map(datosEquipoAveria);
       const nuevaAveria = {
         id: Date.now().toString(),
-        numero: 'REP-' + (100 + averias.length + 1),
-        equipoId: eqId,
-        activo: eq ? eq.activo : '',
-        serie: eq ? eq.serie : '',
-        equipoNombre: eq ? eq.nombre : 'Equipo',
-        ubicacion: eq ? eq.ubicacion : 'General',
-        servicio: eq ? (eq.sububicacion || eq.servicio || 'Servicio General') : 'General',
+        numero: siguienteNumero(averias, 'REP-', 100),
+        ...afectados[0],
+        equiposAfectados: afectados,
         fechaHora: fechaHora,
         reporta: reporta,
         prioridad: document.getElementById('av-prioridad').value,
         fueraServicio: fueraServicio,
         descripcion: descripcion,
         estado: 'Pendiente de Atención',
+        registradoPor: nombreUsuarioActual(),
+        registradoPorCuenta: currentUser?.usuario || '',
+        registradoEn: new Date().toISOString(),
         fechaResolucion: '',
         tipoAtencion: '',
         tecnicoAtendio: '',
@@ -155,11 +193,10 @@
 
       averias.unshift(nuevaAveria);
 
-      if (fueraServicio === 'SI') {
-        eq.estado = 'Fuera de Servicio';
-      } else if (eq.estado === 'Operativo') {
-        eq.estado = 'En Mantenimiento';
-      }
+      seleccionados.forEach(eq => {
+        if (fueraServicio === 'SI') eq.estado = 'Fuera de Servicio';
+        else if (eq.estado === 'Operativo') eq.estado = 'En Mantenimiento';
+      });
 
       saveData();
       closeModal('modal-averia');
@@ -170,10 +207,13 @@
       if (!av) return;
 
       currentExpedienteAveriaId = id;
-      const eq = equipos.find(e => e.id === av.equipoId);
+      const afectados = equiposDeAveria(av).map(x => ({ ...x, eq: equipos.find(e => e.id === x.equipoId) }));
+      const eq = afectados[0]?.eq;
 
       document.getElementById('hist-av-title').innerText = `Expediente de Avería #${av.numero}`;
-      document.getElementById('hist-av-subtitle').innerText = `Activo: ${eq ? eq.activo : av.activo} — ${eq ? eq.nombre : av.equipoNombre}`;
+      document.getElementById('hist-av-subtitle').innerText = afectados.length > 1
+        ? `${afectados.length} equipos: ${afectados.map(x => x.eq?.activo || x.activo).join(', ')}`
+        : `Activo: ${eq ? eq.activo : av.activo} — ${eq ? eq.nombre : av.equipoNombre}`;
 
       const badgeEstado = document.getElementById('hist-av-badge-estado');
       badgeEstado.innerText = av.estado;
@@ -189,16 +229,20 @@
       document.getElementById('hist-av-fs').innerText = av.fueraServicio === 'SI' ? 'SÍ (Inoperativo)' : 'NO';
       document.getElementById('hist-av-tiempo-indisp').innerText = (av.fueraServicio === 'SI') ? calculateDowntime(av.fechaHora, av.fechaResolucion) : 'N/A (Operativo)';
 
-      document.getElementById('hist-av-eq-nombre').innerText = eq ? `${eq.nombre} (${eq.marca || ''} ${eq.modelo || ''})` : av.equipoNombre;
-      document.getElementById('hist-av-activo-serie').innerText = `Activo: ${eq ? eq.activo : av.activo} | S/N: ${eq ? (eq.serie||'N/A') : (av.serie||'N/A')}`;
-      document.getElementById('hist-av-ubicacion').innerText = `${av.ubicacion} — ${av.servicio}`;
+      const lineas = fn => afectados.map(x => `<span class="block">${escapeHTML(fn(x))}</span>`).join('');
+      document.getElementById('hist-av-eq-nombre').innerHTML = lineas(x => x.eq ? `${x.eq.nombre} (${`${x.eq.marca || ''} ${x.eq.modelo || ''}`.trim()})` : x.equipoNombre);
+      document.getElementById('hist-av-activo-serie').innerHTML = lineas(x => `Activo: ${x.eq?.activo || x.activo} | S/N: ${(x.eq ? x.eq.serie : x.serie) || 'N/A'}`);
+      document.getElementById('hist-av-ubicacion').innerHTML = lineas(x => `${x.ubicacion} — ${x.servicio}`);
       document.getElementById('hist-av-fecha').innerText = av.fechaHora ? av.fechaHora.replace('T', ' ') : '-';
       document.getElementById('hist-av-reporta').innerText = av.reporta;
+      document.getElementById('hist-av-registrado').innerText = av.registradoPor
+        ? `${av.registradoPor}${av.registradoPorCuenta ? ' (' + av.registradoPorCuenta + ')' : ''}${av.registradoEn ? ' — ' + new Date(av.registradoEn).toLocaleString() : ''}`
+        : 'No disponible (reporte anterior a este registro)';
       document.getElementById('hist-av-desc').innerText = av.descripcion;
 
       const resBox = document.getElementById('hist-av-resolucion-info');
       if (av.estado === 'Resuelta / Reparado') {
-        resBox.innerText = `Atendido: ${av.fechaResolucion.replace('T',' ')} por ${av.tecnicoAtendio} (${av.tipoAtencion}${av.proveedorAtendio ? ' - ' + av.proveedorAtendio : ''})${av.repuestoUtilizado ? ' | Repuesto: ' + av.repuestoUtilizado : ''}`;
+        resBox.innerText = `Atendido: ${av.fechaResolucion.replace('T',' ')} por ${av.tecnicoAtendio} (${av.tipoAtencion}${av.proveedorAtendio ? ' - ' + av.proveedorAtendio : ''})${av.repuestoUtilizado ? ' | Repuesto: ' + av.repuestoUtilizado : ''}${av.resueltoPor ? ' | Registrado por: ' + av.resueltoPor : ''}`;
       } else {
         resBox.innerText = "Pendiente de resolución";
       }
@@ -230,7 +274,7 @@
             </div>
             <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-1 mb-2">
               <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
-                <span class="font-bold text-slate-700">${c.usuario || 'Técnico'}</span>
+                <span class="font-bold text-slate-700">${escapeHTML(c.usuario || 'Usuario')}${c.cuenta ? ` <span class="font-normal text-slate-400">(${escapeHTML(c.cuenta)})</span>` : ''}</span>
                 <span>${c.fecha}</span>
               </div>
               <p class="text-slate-700 font-medium">${c.texto}</p>
@@ -252,7 +296,7 @@
         if (!av.comentarios) av.comentarios = [];
         av.comentarios.push({
           fecha: new Date().toLocaleString(),
-          usuario: "Ing. Ramírez",
+          ...firmaUsuario(),
           texto: texto
         });
         if (av.estado === 'Pendiente de Atención') av.estado = 'En Reparación';
@@ -272,7 +316,7 @@
       document.getElementById('res-av-fecha').value = now.toISOString().slice(0, 16);
 
       document.getElementById('res-av-tipo-atencion').value = 'Funcionario CCSS';
-      document.getElementById('res-av-tecnico').value = 'Ing. Ramírez';
+      document.getElementById('res-av-tecnico').value = nombreUsuarioActual();
       document.getElementById('res-av-proveedor').value = '';
       document.getElementById('res-av-acciones').value = '';
       document.getElementById('res-av-uso-repuesto').checked = false;
@@ -336,7 +380,7 @@
             repuesto: repItem.nombre,
             repuestoId: repItem.id,
             cant: cant,
-            equipo: `${av.activo} ${av.equipoNombre}`,
+            equipo: equiposDeAveria(av).map(x => `${x.activo} ${x.equipoNombre}`).join(', '),
             tecnico: tecnico
           });
         }
@@ -346,6 +390,8 @@
       av.fechaResolucion = fechaRes;
       av.tipoAtencion = tipoAtencion;
       av.tecnicoAtendio = tecnico;
+      av.resueltoPor = nombreUsuarioActual();
+      av.resueltoPorCuenta = currentUser?.usuario || '';
       av.proveedorAtendio = (tipoAtencion === 'Proveedor Externo') ? proveedor : '';
       av.repuestoUtilizado = repuestoTexto;
       av.accionesRealizadas = acciones;
@@ -353,14 +399,14 @@
       if (!av.comentarios) av.comentarios = [];
       av.comentarios.push({
         fecha: new Date().toLocaleString(),
-        usuario: tecnico,
-        texto: `[AVERÍA RESUELTA] ${acciones}${repuestoTexto ? ' | Repuesto utilizado: ' + repuestoTexto : ''}`
+        ...firmaUsuario(),
+        texto: `[AVERÍA RESUELTA] ${tecnico ? 'Técnico: ' + tecnico + ' | ' : ''}${acciones}${repuestoTexto ? ' | Repuesto utilizado: ' + repuestoTexto : ''}`
       });
 
-      const eq = equipos.find(x => x.id === av.equipoId);
-      if (eq) {
-        eq.estado = 'Operativo';
-      }
+      equiposDeAveria(av).forEach(x => {
+        const eq = equipos.find(e => e.id === x.equipoId);
+        if (eq) eq.estado = 'Operativo';
+      });
 
       saveData();
       closeModal('modal-resolver-averia');
@@ -374,7 +420,8 @@
       const search = '';
 
       const filtered = averias.filter(a => {
-        const text = `${a.numero} ${a.activo} ${a.serie || ''} ${a.equipoNombre} ${a.ubicacion} ${a.reporta} ${a.descripcion} ${a.prioridad} ${a.estado}`.toLowerCase();
+        const eqText = equiposDeAveria(a).map(x => `${x.activo} ${x.serie || ''} ${x.equipoNombre} ${x.ubicacion}`).join(' ');
+        const text = `${a.numero} ${eqText} ${a.reporta} ${a.descripcion} ${a.prioridad} ${a.estado}`.toLowerCase();
         return text.includes(search);
       });
 
@@ -384,6 +431,12 @@
       }
 
       filtered.forEach(a => {
+        const afectados = equiposDeAveria(a);
+        const celdaEquipos = (afectados.length > 1 ? `<span class="inline-block mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">${afectados.length} equipos</span>` : '') +
+          afectados.map(x => `<div class="${afectados.length > 1 ? 'mb-1' : ''}"><p class="font-bold text-slate-800">${escapeHTML(x.equipoNombre)}</p>
+              <p class="text-[11px] text-slate-400 font-mono">Activo: ${escapeHTML(x.activo)} | S/N: ${escapeHTML(x.serie || 'N/A')}</p></div>`).join('');
+        const celdaUbicacion = [...new Map(afectados.map(x => [`${x.ubicacion}|${x.servicio}`, x])).values()]
+          .map(x => `<p class="font-semibold text-slate-700">${escapeHTML(x.ubicacion)}</p><p class="text-[11px] text-slate-400">${escapeHTML(x.servicio)}</p>`).join('');
         let badgePrioridad = 'bg-blue-100 text-blue-800';
         if (a.prioridad === 'Urgente' || a.prioridad === 'Alta') badgePrioridad = 'bg-red-100 text-red-800 font-bold';
         else if (a.prioridad === 'Media') badgePrioridad = 'bg-amber-100 text-amber-800 font-semibold';
@@ -392,7 +445,7 @@
         let badgeEstado = 'bg-amber-100 text-amber-800';
         if (a.estado === 'Resuelta / Reparado') badgeEstado = 'bg-emerald-100 text-emerald-800';
         else if (a.estado === 'En Reparación') badgeEstado = 'bg-blue-100 text-blue-800';
-        else badgeEstado = 'bg-red-100 text-red-800 animate-pulse font-bold';
+        else badgeEstado = 'bg-red-100 text-red-800 font-bold';
 
         const tiempoIndisp = (a.fueraServicio === 'SI') ? calculateDowntime(a.fechaHora, a.fechaResolucion) : '<span class="text-slate-400">Operativo</span>';
 
@@ -410,12 +463,10 @@
             </td>
             <td class="p-4 text-slate-500 font-mono">${a.fechaHora ? a.fechaHora.replace('T', ' ') : ''}</td>
             <td class="p-4">
-              <p class="font-bold text-slate-800">${a.equipoNombre}</p>
-              <p class="text-[11px] text-slate-400 font-mono">Activo: ${a.activo} | S/N: ${a.serie || 'N/A'}</p>
+              ${celdaEquipos}
             </td>
             <td class="p-4 text-slate-600">
-              <p class="font-semibold text-slate-700">${a.ubicacion}</p>
-              <p class="text-[11px] text-slate-400">${a.servicio}</p>
+              ${celdaUbicacion}
             </td>
             <td class="p-4 font-medium text-slate-700">${a.reporta}</td>
             <td class="p-4">
@@ -428,7 +479,7 @@
               ${tiempoIndisp}
             </td>
             <td class="p-4">
-              <span class="px-2.5 py-1 rounded-full text-[10px] ${badgeEstado}">${a.estado}</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] ${badgeEstado}">${a.estado !== 'Resuelta / Reparado' && a.estado !== 'En Reparación' ? '<span class="badge-punto"></span>' : ''}${a.estado}</span>
             </td>
             <td class="p-4 text-slate-500 max-w-xs truncate" title="${ultAvance}">${ultAvance}</td>
             <td class="p-4 text-right space-x-1 whitespace-nowrap">

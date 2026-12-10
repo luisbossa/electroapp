@@ -105,6 +105,38 @@
       } catch (err) {}
     }
 
+    /* ---------- Filtros por marca y modelo ----------
+       Las opciones salen de los equipos de la sede elegida; el modelo depende de la marca.
+       Se comparan sin distinguir mayúsculas ni espacios sobrantes ("Fluke" = "FLUKE "). */
+    const SIN_VALOR = '__SIN_VALOR__';
+    const claveTexto = v => String(v || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('es') || SIN_VALOR;
+
+    function llenarFiltro(select, lista, campo, textoTodos, textoVacio) {
+      if (!select) return 'TODOS';
+      const grupos = new Map();
+      lista.forEach(e => {
+        const clave = claveTexto(e[campo]);
+        const g = grupos.get(clave) || { texto: String(e[campo] || '').trim().replace(/\s+/g, ' ') || textoVacio, total: 0 };
+        g.total++;
+        grupos.set(clave, g);
+      });
+      const opciones = [...grupos.entries()].sort((a, b) =>
+        (a[0] === SIN_VALOR) - (b[0] === SIN_VALOR) || a[1].texto.localeCompare(b[1].texto, 'es', { sensitivity: 'base', numeric: true }));
+      const actual = select.value;
+      select.innerHTML = `<option value="TODOS">${textoTodos}</option>` +
+        opciones.map(([clave, g]) => `<option value="${escapeHTML(clave)}">${escapeHTML(g.texto)} (${g.total})</option>`).join('');
+      select.value = grupos.has(actual) ? actual : 'TODOS';
+      return select.value;
+    }
+
+    function limpiarFiltrosEquipos() {
+      ['filter-estado', 'filter-loem', 'filter-marca', 'filter-modelo'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = 'TODOS';
+      });
+      const buscador = document.getElementById('equipos-search'); if (buscador) buscador.value = '';
+      renderEquiposTable();
+    }
+
     function renderEquiposTable() {
       const search = (document.getElementById('equipos-search')?.value||'').trim().toLowerCase();
       const filterEstado = document.getElementById('filter-estado') ? document.getElementById('filter-estado').value : 'TODOS';
@@ -112,9 +144,18 @@
       const tbodyEq = document.getElementById('table-equipos');
       tbodyEq.innerHTML = '';
 
+      const enSede = equipos.filter(e => selectedLocation === 'TODOS' || e.ubicacion === selectedLocation);
+      const filterMarca = llenarFiltro(document.getElementById('filter-marca'), enSede, 'marca', 'Todas las marcas', '(Sin marca)');
+      const deLaMarca = filterMarca === 'TODOS' ? enSede : enSede.filter(e => claveTexto(e.marca) === filterMarca);
+      const filterModelo = llenarFiltro(document.getElementById('filter-modelo'), deLaMarca, 'modelo', 'Todos los modelos', '(Sin modelo)');
+      document.getElementById('filter-equipos-limpiar')?.classList.toggle('hidden',
+        filterEstado === 'TODOS' && filterLoem === 'TODOS' && filterMarca === 'TODOS' && filterModelo === 'TODOS' && !search);
+
       const filteredEq = equipos.filter(e => {
         const matchesLoc = (selectedLocation === 'TODOS' || e.ubicacion === selectedLocation);
         const matchesEst = (filterEstado === 'TODOS' || e.estado === filterEstado);
+        if (filterMarca !== 'TODOS' && claveTexto(e.marca) !== filterMarca) return false;
+        if (filterModelo !== 'TODOS' && claveTexto(e.modelo) !== filterModelo) return false;
         
         let loemPct = 0;
         if (e.fechaIngreso && e.loem) {
@@ -134,7 +175,8 @@
         const matchesSearch = !search ||
           String(e.activo||'').toLowerCase().includes(search) ||
           String(e.nombre||e.descripcion||'').toLowerCase().includes(search) ||
-          String(e.descripcion||'').toLowerCase().includes(search);
+          String(e.descripcion||'').toLowerCase().includes(search) ||
+          `${e.marca||''} ${e.modelo||''} ${e.serie||''}`.toLowerCase().includes(search);
         return matchesLoc && matchesEst && matchesLoem && matchesSearch;
       });
 
@@ -231,7 +273,7 @@ updateUbicacionesAdminButton();checkAtrasosSalidas();
       dashAverias.innerHTML = averiasActivas.length ? averiasActivas.slice(0, 4).map(a => `
         <div class="p-3 bg-red-50/70 border border-red-200 rounded-xl flex justify-between items-center text-xs">
           <div>
-            <span class="font-bold text-red-950 font-mono">#${a.numero} — ${a.equipoNombre}</span>
+            <span class="font-bold text-red-950 font-mono">#${a.numero} — ${(() => { const eqs = equiposDeAveria(a); return eqs.length > 1 ? `${escapeHTML(eqs[0].equipoNombre)} y ${eqs.length - 1} equipo(s) más` : escapeHTML(a.equipoNombre); })()}</span>
             <p class="text-red-700 text-[11px]">${a.descripcion}</p>
           </div>
           <button onclick="openResolverAveriaModal('${a.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm">Resolver</button>

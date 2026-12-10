@@ -147,7 +147,11 @@
   });
   saveUsuarios = function () {
     localStorage.setItem('EM_v51_usuarios', JSON.stringify(usuarios.map(u => ({ ...u, password: undefined }))));
-    API.syncUsuarios(usuarios).then(r => { usuarios = r.usuarios || usuarios; renderUsuarios(); }).catch(e => window.notificar ? notificar('error', 'No se pudieron guardar los usuarios', e.message) : alert(e.message));
+    API.syncUsuarios(usuarios).then(r => { usuarios = r.usuarios || usuarios; renderUsuarios(); }).catch(e => {
+      window.notificar ? notificar('error', 'No se pudieron guardar los usuarios', e.message) : alert(e.message);
+      // La lista vuelve a lo que realmente quedó guardado, para no mostrar un cambio que no se aplicó.
+      API.usuarios().then(r => { usuarios = r.usuarios || usuarios; renderUsuarios(); }).catch(() => {});
+    });
   };
 
   /* ---------- Cierre de sesión por inactividad ---------- */

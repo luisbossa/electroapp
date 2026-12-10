@@ -57,13 +57,16 @@
     function refreshUbicacionSelect(selected = '') {
       const select = document.getElementById('eq-ubicacion');
       if (!select) return;
-      const value = selected || select.value || 'SEDE CENTRAL';
+      const anterior = select.value;
       select.innerHTML = ubicaciones.map(loc => `<option value="${escapeHTML(loc)}">${escapeHTML(loc)}</option>`).join('');
-      if (value && !ubicaciones.includes(value)) {
-        ubicaciones.push(value);
-        localStorage.setItem('EM_v51_ubicaciones', JSON.stringify(ubicaciones));
-        select.innerHTML += `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`;
+      // Solo se agrega a la lista una ubicación pedida explícitamente (la de un equipo ya registrado).
+      // El valor que quedó seleccionado en el formulario no se vuelve a agregar: puede ser una
+      // ubicación que se acaba de eliminar o renombrar.
+      if (selected && !ubicaciones.includes(selected)) {
+        ubicaciones.push(selected);
+        select.innerHTML += `<option value="${escapeHTML(selected)}">${escapeHTML(selected)}</option>`;
       }
+      const value = selected || (ubicaciones.includes(anterior) ? anterior : (ubicaciones.includes('SEDE CENTRAL') ? 'SEDE CENTRAL' : ubicaciones[0] || ''));
       select.value = value;
     }
 

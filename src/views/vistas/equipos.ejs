@@ -21,7 +21,7 @@
       id="equipos-search"
       oninput="renderEquiposTable()"
       autocomplete="off"
-      placeholder="Buscar por número de activo o descripción del equipo..."
+      placeholder="Buscar por número de activo, descripción, marca, modelo o serie..."
       class="module-search-input"
     />
   </div>
@@ -170,6 +170,38 @@
             <option value="CUMPLIDA">Vida útil cumplida (100%)</option>
           </select>
         </div>
+        <div class="flex items-center gap-2">
+          <label for="filter-marca" class="text-xs text-slate-500 font-semibold"
+            >Marca:</label
+          >
+          <select
+            id="filter-marca"
+            onchange="document.getElementById('filter-modelo').value='TODOS'; renderEquiposTable()"
+            class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium focus:ring-1 focus:ring-blue-500"
+          >
+            <option value="TODOS">Todas las marcas</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="filter-modelo" class="text-xs text-slate-500 font-semibold"
+            >Modelo:</label
+          >
+          <select
+            id="filter-modelo"
+            onchange="renderEquiposTable()"
+            class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium focus:ring-1 focus:ring-blue-500"
+          >
+            <option value="TODOS">Todos los modelos</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          id="filter-equipos-limpiar"
+          onclick="limpiarFiltrosEquipos()"
+          class="hidden text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+        >
+          Limpiar filtros
+        </button>
       </div>
     </div>
     <div class="overflow-x-auto">
