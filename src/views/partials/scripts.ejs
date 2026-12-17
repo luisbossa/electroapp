@@ -1,5 +1,6 @@
 <%# Los módulos del cliente se cargan en orden porque comparten funciones y datos globales. %>
 <% [
+  'campos-fecha', /* fechas escritas dd/mm/aaaa: antes que los módulos que las usan */
   'datos-iniciales', 'acceso-usuarios', 'login', 'cronograma', 'mantenimiento-preventivo',
   'navegacion-ubicaciones', 'ayudas-equipos', 'equipos', 'bodega', 'procedimientos-contratos',
   'averias', 'ordenes-trabajo', 'salidas', 'proveedores', 'vistas-reportes-inicio',
